@@ -41,6 +41,10 @@ dependencies {
     androidTestImplementation(libs.ext.junit)
     androidTestImplementation(libs.espresso.core)
 
+    // Dependências do Retrofit para conexão com a API
+    implementation("com.squareup.retrofit2:retrofit:2.9.0")
+    implementation("com.squareup.retrofit2:converter-gson:2.9.0")
+
     // === DEPENDÊNCIAS DO ROOM DATABASE (ADICIONADAS AQUI) ===
     val roomVersion = "2.6.1"
 

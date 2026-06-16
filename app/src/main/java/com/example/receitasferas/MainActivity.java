@@ -1,20 +1,29 @@
 package com.example.receitasferas;
 
 import android.os.Bundle;
+import android.util.Log;
+import android.widget.Toast;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.widget.SearchView;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 import com.example.receitasferas.adapter.RecipeAdapter;
 import com.example.receitasferas.model.RecipeEntity;
+import com.example.receitasferas.model.RecipeResponse;
+import com.example.receitasferas.network.RecipeApiService;
 import java.util.ArrayList;
 import java.util.List;
+import retrofit2.Call;
+import retrofit2.Callback;
+import retrofit2.Response;
+import retrofit2.Retrofit;
+import retrofit2.converter.gson.GsonConverterFactory;
 
 public class MainActivity extends AppCompatActivity {
 
     private RecipeAdapter adapter;
-    private List<RecipeEntity> recipeList;    // CORRIGIDO: Era aqui o erro do List duplo!
-    private List<RecipeEntity> temporaryList;   // Lista que usaremos para filtrar na busca
+    private List<RecipeEntity> temporaryList;
+    private RecipeApiService apiService;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -25,48 +34,71 @@ public class MainActivity extends AppCompatActivity {
         RecyclerView recyclerView = findViewById(R.id.recyclerViewRecipes);
         SearchView searchView = findViewById(R.id.searchView);
 
-        // 2. Criar dados Fictícios (Mock) para testar a interface da Entrega 2
+        // 2. Inicializar a lista vazia e o Adapter
         temporaryList = new ArrayList<>();
-        temporaryList.add(new RecipeEntity("Bolo de Cenoura", "", "Cenoura...", "Asse..."));
-        temporaryList.add(new RecipeEntity("Lasanha de Carne", "", "Massa, Carne...", "Monte..."));
-        temporaryList.add(new RecipeEntity("Panqueca de Frango", "", "Frango, Farinha...", "Frite..."));
-        temporaryList.add(new RecipeEntity("Brigadeiro Gourmet", "", "Leite condensado, Cacau...", "Mexa..."));
-
-        // Guardamos uma cópia na lista original para a busca funcionar
-        recipeList = new ArrayList<>(temporaryList);
-
-        // 3. Configurar o RecyclerView com o Adapter
         recyclerView.setLayoutManager(new LinearLayoutManager(this));
         adapter = new RecipeAdapter(temporaryList);
         recyclerView.setAdapter(adapter);
 
-        // 4. Configurar a Lógica de Busca (SearchView)
+        // 3. Configurar o Retrofit com a URL Base da API TheMealDB
+        Retrofit retrofit = new Retrofit.Builder()
+                .baseUrl("https://www.themealdb.com/api/json/v1/1/")
+                .addConverterFactory(GsonConverterFactory.create())
+                .build();
+
+        apiService = retrofit.create(RecipeApiService.class);
+
+        // 4. Fazer uma busca inicial automática por receitas com a letra "b" (ex: beef, bread)
+        // Só para a tela não abrir totalmente em branco
+        buscarReceitasNaInternet("b");
+
+        // 5. Configurar a Lógica de Busca no SearchView
         searchView.setOnQueryTextListener(new SearchView.OnQueryTextListener() {
             @Override
             public boolean onQueryTextSubmit(String query) {
-                return false;
+                if (!query.trim().isEmpty()) {
+                    buscarReceitasNaInternet(query);
+                }
+                return true;
             }
 
             @Override
             public boolean onQueryTextChange(String newText) {
-                filtrarReceitas(newText);
+                // Se o usuário apagar tudo, voltamos a trazer a lista padrão de teste
+                if (newText.isEmpty()) {
+                    buscarReceitasNaInternet("b");
+                }
                 return true;
             }
         });
     }
 
-    // Método simples para filtrar a lista conforme o usuário digita
-    private void filtrarReceitas(String texto) {
-        temporaryList.clear();
-        if (texto.isEmpty()) {
-            temporaryList.addAll(recipeList);
-        } else {
-            for (RecipeEntity recipe : recipeList) {
-                if (recipe.getTitle().toLowerCase().contains(texto.toLowerCase())) {
-                    temporaryList.add(recipe);
+    // Método que faz a chamada de rede assíncrona usando o Retrofit
+    private void buscarReceitasNaInternet(String termoBusca) {
+        apiService.searchRecipes(termoBusca).enqueue(new Callback<RecipeResponse>() {
+            @Override
+            public void onResponse(Call<RecipeResponse> call, Response<RecipeResponse> response) {
+                if (response.isSuccessful() && response.body() != null) {
+                    List<RecipeEntity> receitasVindasDaInternet = response.body().getRecipes();
+
+                    temporaryList.clear();
+                    if (receitasVindasDaInternet != null) {
+                        temporaryList.addAll(receitasVindasDaInternet);
+                    } else {
+                        Toast.makeText(MainActivity.this, "Nenhuma receita encontrada.", Toast.LENGTH_SHORT).show();
+                    }
+                    adapter.notifyDataSetChanged(); // Força o RecyclerView a se atualizar com os dados da internet
+                } else {
+                    Log.e("API_ERRO", "Resposta mal sucedida: " + response.code());
                 }
             }
-        }
-        adapter.notifyDataSetChanged(); // Atualiza a lista na tela
+
+            @Override
+            public void onFailure(Call<RecipeResponse> call, Throwable t) {
+                // Entra aqui se não houver internet ou a URL estiver errada
+                Log.e("API_ERRO", "Falha na conexão: " + t.getMessage());
+                Toast.makeText(MainActivity.this, "Erro de conexão com a internet", Toast.LENGTH_SHORT).show();
+            }
+        });
     }
 }

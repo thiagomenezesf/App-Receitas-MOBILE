@@ -1,7 +1,10 @@
 package com.example.receitasferas.model;
 
+import androidx.room.ColumnInfo;
 import androidx.room.Entity;
 import androidx.room.PrimaryKey;
+
+import com.google.gson.annotations.SerializedName;
 
 @Entity(tableName = "recipes_favorites")
 public class RecipeEntity {
@@ -9,6 +12,8 @@ public class RecipeEntity {
     @PrimaryKey(autoGenerate = true)
     private int id;
 
+    @SerializedName("strMeal")
+    @ColumnInfo(name = "title") // mantém o nome da coluna do banco intacto
     private String title;
     private String imageUrl;
     private String ingredients;

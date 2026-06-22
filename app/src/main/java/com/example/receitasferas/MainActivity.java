@@ -40,7 +40,7 @@ public class MainActivity extends AppCompatActivity {
         adapter = new RecipeAdapter(temporaryList);
         recyclerView.setAdapter(adapter);
 
-        // 3. Configurar o Retrofit com a URL Base da API TheMealDB
+        // 3. Configurar o Retrofit com a URL Base da API TheMealDBc
         Retrofit retrofit = new Retrofit.Builder()
                 .baseUrl("https://www.themealdb.com/api/json/v1/1/")
                 .addConverterFactory(GsonConverterFactory.create())

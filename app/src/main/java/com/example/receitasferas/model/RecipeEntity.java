@@ -3,23 +3,22 @@ package com.example.receitasferas.model;
 import androidx.room.ColumnInfo;
 import androidx.room.Entity;
 import androidx.room.PrimaryKey;
-
-import com.google.gson.annotations.SerializedName;
+import java.io.Serializable;
 
 @Entity(tableName = "recipes_favorites")
-public class RecipeEntity {
+public class RecipeEntity implements Serializable {
 
     @PrimaryKey(autoGenerate = true)
     private int id;
 
-    @SerializedName("strMeal")
-    @ColumnInfo(name = "title") // mantém o nome da coluna do banco intacto
+    @ColumnInfo(name = "meal_id")
+    private String mealId; // id vindo da TheMealDB, usado para checar duplicidade
+
     private String title;
     private String imageUrl;
     private String ingredients;
     private String instructions;
 
-    // Construtor
     public RecipeEntity(String title, String imageUrl, String ingredients, String instructions) {
         this.title = title;
         this.imageUrl = imageUrl;
@@ -27,9 +26,11 @@ public class RecipeEntity {
         this.instructions = instructions;
     }
 
-    // Getters e Setters (Necessários para o Room)
     public int getId() { return id; }
     public void setId(int id) { this.id = id; }
+
+    public String getMealId() { return mealId; }
+    public void setMealId(String mealId) { this.mealId = mealId; }
 
     public String getTitle() { return title; }
     public void setTitle(String title) { this.title = title; }

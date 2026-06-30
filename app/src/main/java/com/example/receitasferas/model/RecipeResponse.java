@@ -5,15 +5,10 @@ import java.util.List;
 
 public class RecipeResponse {
 
-    // CORRIGIDO: A TheMealDB retorna a lista dentro da chave "meals"
     @SerializedName("meals")
-    private List<RecipeEntity> recipes;
+    private List<MealApiModel> meals;
 
-    public List<RecipeEntity> getRecipes() {
-        return recipes;
-    }
-
-    public void setRecipes(List<RecipeEntity> recipes) {
-        this.recipes = recipes;
+    public List<MealApiModel> getMeals() {
+        return meals;
     }
 }

@@ -7,23 +7,36 @@ import android.widget.ImageView;
 import android.widget.TextView;
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
+import com.bumptech.glide.Glide;
 import com.example.receitasferas.R;
 import com.example.receitasferas.model.RecipeEntity;
 import java.util.List;
+import java.util.Set;
 
 public class RecipeAdapter extends RecyclerView.Adapter<RecipeAdapter.RecipeViewHolder> {
 
-    private List<RecipeEntity> recipeList;
+    public interface OnRecipeClickListener {
+        void onRecipeClick(RecipeEntity recipe);
+    }
 
-    // Construtor do Adapter que receberá a lista de receitas
-    public RecipeAdapter(List<RecipeEntity> recipeList) {
+    private List<RecipeEntity> recipeList;
+    private Set<String> favoriteIds; // ids (mealId) que já são favoritos, para exibir coração preenchido
+    private final OnRecipeClickListener listener;
+
+    public RecipeAdapter(List<RecipeEntity> recipeList, Set<String> favoriteIds, OnRecipeClickListener listener) {
         this.recipeList = recipeList;
+        this.favoriteIds = favoriteIds;
+        this.listener = listener;
+    }
+
+    public void updateFavoriteIds(Set<String> favoriteIds) {
+        this.favoriteIds = favoriteIds;
+        notifyDataSetChanged();
     }
 
     @NonNull
     @Override
     public RecipeViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
-        // Infla o layout do item (list_item_recipe.xml) que criamos antes
         View view = LayoutInflater.from(parent.getContext())
                 .inflate(R.layout.list_item_recipe, parent, false);
         return new RecipeViewHolder(view);
@@ -31,14 +44,25 @@ public class RecipeAdapter extends RecyclerView.Adapter<RecipeAdapter.RecipeView
 
     @Override
     public void onBindViewHolder(@NonNull RecipeViewHolder holder, int position) {
-        // Pega a receita na posição atual da lista
         RecipeEntity recipe = recipeList.get(position);
 
-        // Joga o título da receita para o TextView da tela
         holder.txtTitle.setText(recipe.getTitle());
 
-        // Por enquanto, na Entrega 2, a imagem e o coração ficam com o padrão do XML.
-        // Na Entrega 3 e 4 mudaremos aqui para carregar as fotos da internet.
+        Glide.with(holder.imgRecipe.getContext())
+                .load(recipe.getImageUrl())
+                .placeholder(R.mipmap.ic_launcher)
+                .centerCrop()
+                .into(holder.imgRecipe);
+
+        boolean isFav = favoriteIds != null && recipe.getMealId() != null
+                && favoriteIds.contains(recipe.getMealId());
+        holder.imgFavorite.setImageResource(
+                isFav ? android.R.drawable.btn_star_big_on : android.R.drawable.btn_star_big_off
+        );
+
+        holder.itemView.setOnClickListener(v -> {
+            if (listener != null) listener.onRecipeClick(recipe);
+        });
     }
 
     @Override
@@ -46,7 +70,6 @@ public class RecipeAdapter extends RecyclerView.Adapter<RecipeAdapter.RecipeView
         return recipeList != null ? recipeList.size() : 0;
     }
 
-    // ViewHolder: Classe interna que mapeia os componentes visuais de cada item
     public static class RecipeViewHolder extends RecyclerView.ViewHolder {
         TextView txtTitle;
         ImageView imgRecipe;

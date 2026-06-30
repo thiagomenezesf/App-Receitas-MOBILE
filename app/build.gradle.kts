@@ -53,4 +53,6 @@ dependencies {
 
     // Processador de anotações (essencial para ler o @Entity, @Dao, etc.)
     annotationProcessor("androidx.room:room-compiler:$roomVersion")
+
+    implementation("com.squareup.picasso:picasso:2.71828")
 }

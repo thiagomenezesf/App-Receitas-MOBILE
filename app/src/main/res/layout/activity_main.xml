@@ -16,6 +16,13 @@
         app:queryHint="Buscar receitas..."
         android:layout_marginBottom="16dp"/>
 
+    <!-- Adicione este botão no seu layout principal -->
+    <Button
+        android:id="@+id/btnToggleFavorites"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Ver Favoritos" />
+
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/recyclerViewRecipes"
         android:layout_width="match_parent"

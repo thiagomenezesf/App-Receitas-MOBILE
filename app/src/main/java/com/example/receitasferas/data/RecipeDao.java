@@ -21,4 +21,7 @@ public interface RecipeDao {
 
     @Query("SELECT EXISTS(SELECT * FROM recipes_favorites WHERE title = :recipeTitle)")
     boolean isFavorite(String recipeTitle);
+
+    @Query("DELETE FROM recipes_favorites WHERE title = :recipeTitle")
+    void deleteByTitle(String recipeTitle);
 }

@@ -3,6 +3,7 @@ package com.example.receitasferas;
 import android.content.Intent;
 import android.os.Bundle;
 import android.util.Log;
+import android.widget.Button;
 import android.widget.Toast;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.widget.SearchView;
@@ -41,6 +42,7 @@ public class MainActivity extends AppCompatActivity {
 
         RecyclerView recyclerView = findViewById(R.id.recyclerViewRecipes);
         SearchView searchView = findViewById(R.id.searchView);
+        Button btnFavoritos = findViewById(R.id.btnFavoritos);
 
         db = AppDatabase.getDatabase(this);
 
@@ -59,8 +61,8 @@ public class MainActivity extends AppCompatActivity {
                 .build();
         apiService = retrofit.create(RecipeApiService.class);
 
-        // Ao abrir o app, mostra os favoritos salvos localmente (funciona offline)
-        carregarFavoritosLocais();
+        btnFavoritos.setOnClickListener(v ->
+                startActivity(new Intent(MainActivity.this, FavoritosActivity.class)));
 
         searchView.setOnQueryTextListener(new SearchView.OnQueryTextListener() {
             @Override
@@ -74,7 +76,8 @@ public class MainActivity extends AppCompatActivity {
             @Override
             public boolean onQueryTextChange(String newText) {
                 if (newText.trim().isEmpty()) {
-                    carregarFavoritosLocais();
+                    currentList.clear();
+                    adapter.notifyDataSetChanged();
                 }
                 return true;
             }
@@ -84,7 +87,6 @@ public class MainActivity extends AppCompatActivity {
     @Override
     protected void onResume() {
         super.onResume();
-        // Atualiza os corações ao voltar da tela de detalhes (caso o usuário tenha favoritado/desfavoritado)
         atualizarIconesFavoritos();
     }
 
@@ -115,23 +117,6 @@ public class MainActivity extends AppCompatActivity {
                 Log.e("API_ERRO", "Falha na conexão: " + t.getMessage());
                 Toast.makeText(MainActivity.this, "Erro de conexão com a internet", Toast.LENGTH_SHORT).show();
             }
-        });
-    }
-
-    // Carrega as receitas favoritas direto do SQLite (não depende de internet)
-    private void carregarFavoritosLocais() {
-        executor.execute(() -> {
-            List<RecipeEntity> favoritos = db.recipeDao().getAllFavorites();
-            runOnUiThread(() -> {
-                currentList.clear();
-                currentList.addAll(favoritos);
-                adapter.notifyDataSetChanged();
-                atualizarIconesFavoritos();
-
-                if (favoritos.isEmpty()) {
-                    Toast.makeText(this, "Nenhuma receita favoritada ainda. Use a busca para encontrar receitas.", Toast.LENGTH_LONG).show();
-                }
-            });
         });
     }
 

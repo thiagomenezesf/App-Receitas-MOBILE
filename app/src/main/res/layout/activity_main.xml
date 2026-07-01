@@ -1,20 +1,63 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
-    android:padding="16dp">
+    android:padding="20dp">
+
+    <TextView
+        android:id="@+id/txtAppTitle"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Receitas Fera"
+        android:textSize="30sp"
+        android:textStyle="bold"
+        android:textColor="#D84315"
+        android:gravity="center"
+        android:letterSpacing="0.02"
+        android:layout_marginTop="8dp"
+        android:layout_marginBottom="20dp" />
 
     <androidx.appcompat.widget.SearchView
         android:id="@+id/searchView"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:queryHint="Buscar receita..."
         android:background="@android:drawable/edit_text"
-        app:iconifiedByDefault="false"
-        app:queryHint="Buscar receitas..."
-        android:layout_marginBottom="16dp"/>
+        android:iconifiedByDefault="false" />
+
+    <Button
+        android:id="@+id/btnFavoritos"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="16dp"
+        android:text="Meus Favoritos"
+        android:textAllCaps="false"
+        android:textStyle="bold"
+        android:backgroundTint="#D84315"
+        android:textColor="@android:color/white"
+        android:padding="12dp" />
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="14dp"
+        android:text="Seu app de receitas favoritas"
+        android:textSize="35sp"
+        android:textStyle="italic"
+        android:textColor="#5D4037"
+        android:gravity="center" />
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="4dp"
+        android:layout_marginBottom="16dp"
+        android:text="Favorite uma receita para acessá-la offline"
+        android:textSize="23sp"
+        android:textColor="#8D6E63"
+        android:gravity="center" />
 
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/recyclerViewRecipes"

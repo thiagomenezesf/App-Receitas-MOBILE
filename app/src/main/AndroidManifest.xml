@@ -27,6 +27,10 @@
             android:name=".RecipeDetailActivity"
             android:exported="false" />
 
+        <activity
+            android:name=".FavoritosActivity"
+            android:exported="false" />
+
     </application>
 
 </manifest>

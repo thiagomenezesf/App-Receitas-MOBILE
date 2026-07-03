@@ -14,6 +14,7 @@
         android:layout_marginTop="16dp"
         android:src="@drawable/logo1"
         android:contentDescription="Logo do aplicativo"/>
+
     <TextView
         android:id="@+id/txtAppTitle"
         android:layout_width="match_parent"
@@ -47,25 +48,33 @@
         android:textColor="@android:color/white"
         android:padding="12dp" />
 
-    <TextView
+    <LinearLayout
+        android:id="@+id/layoutTextosInformativos"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="14dp"
-        android:text="Seu app de receitas favoritas"
-        android:textSize="35sp"
-        android:textStyle="italic"
-        android:textColor="#5D4037"
-        android:gravity="center" />
+        android:orientation="vertical">
 
-    <TextView
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="4dp"
-        android:layout_marginBottom="16dp"
-        android:text="Favorite uma receita para acessá-la offline"
-        android:textSize="23sp"
-        android:textColor="#8D6E63"
-        android:gravity="center" />
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="14dp"
+            android:text="Seu app de receitas favoritas"
+            android:textSize="35sp"
+            android:textStyle="italic"
+            android:textColor="#5D4037"
+            android:gravity="center" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:layout_marginBottom="16dp"
+            android:text="Favorite uma receita para acessá-la offline"
+            android:textSize="23sp"
+            android:textColor="#8D6E63"
+            android:gravity="center" />
+
+    </LinearLayout>
 
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/recyclerViewRecipes"

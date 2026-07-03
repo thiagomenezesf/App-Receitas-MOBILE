@@ -3,7 +3,9 @@ package com.example.receitasferas;
 import android.content.Intent;
 import android.os.Bundle;
 import android.util.Log;
+import android.view.View; // IMPORTANTE: Adicione esta importação
 import android.widget.Button;
+import android.widget.LinearLayout; // IMPORTANTE: Adicione esta importação
 import android.widget.Toast;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.widget.SearchView;
@@ -35,6 +37,9 @@ public class MainActivity extends AppCompatActivity {
     private AppDatabase db;
     private final ExecutorService executor = Executors.newSingleThreadExecutor();
 
+    // Declaração do layout informativo
+    private LinearLayout layoutTextosInformativos;
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -43,6 +48,9 @@ public class MainActivity extends AppCompatActivity {
         RecyclerView recyclerView = findViewById(R.id.recyclerViewRecipes);
         SearchView searchView = findViewById(R.id.searchView);
         Button btnFavoritos = findViewById(R.id.btnFavoritos);
+
+        // Inicialização do layout informativo
+        layoutTextosInformativos = findViewById(R.id.layoutTextosInformativos);
 
         db = AppDatabase.getDatabase(this);
 
@@ -68,6 +76,8 @@ public class MainActivity extends AppCompatActivity {
             @Override
             public boolean onQueryTextSubmit(String query) {
                 if (!query.trim().isEmpty()) {
+                    // Esconde os textos informativos ao buscar
+                    layoutTextosInformativos.setVisibility(View.GONE);
                     buscarReceitasNaInternet(query);
                 }
                 return true;
@@ -78,6 +88,9 @@ public class MainActivity extends AppCompatActivity {
                 if (newText.trim().isEmpty()) {
                     currentList.clear();
                     adapter.notifyDataSetChanged();
+
+                    // Mostra os textos informativos de volta se a busca for apagada
+                    layoutTextosInformativos.setVisibility(View.VISIBLE);
                 }
                 return true;
             }
@@ -104,6 +117,8 @@ public class MainActivity extends AppCompatActivity {
                         }
                     } else {
                         Toast.makeText(MainActivity.this, "Nenhuma receita encontrada.", Toast.LENGTH_SHORT).show();
+                        // Opcional: Se quiser que os textos voltem caso não ache nada, use:
+                        // layoutTextosInformativos.setVisibility(View.VISIBLE);
                     }
                     adapter.notifyDataSetChanged();
                     atualizarIconesFavoritos();

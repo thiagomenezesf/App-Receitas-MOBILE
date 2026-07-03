@@ -6,6 +6,14 @@
     android:orientation="vertical"
     android:padding="20dp">
 
+    <ImageView
+        android:id="@+id/imgAppLogo"
+        android:layout_width="256dp"
+        android:layout_height="256dp"
+        android:layout_gravity="center_horizontal"
+        android:layout_marginTop="16dp"
+        android:src="@drawable/logo1"
+        android:contentDescription="Logo do aplicativo"/>
     <TextView
         android:id="@+id/txtAppTitle"
         android:layout_width="match_parent"
